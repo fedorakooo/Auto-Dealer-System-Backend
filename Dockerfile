@@ -36,8 +36,11 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /app/pyproject.toml /app/poetry.lock ./
 COPY config.yaml ./config.yaml
 COPY employees.yaml ./employees.yaml
-COPY db/sql/01-schema.sql ./db/sql/01-schema.sql
+COPY db/migrations ./db/migrations
+COPY brands ./brands
 COPY src ./src
+
+ENV BRAND_DIR=/app/brands/demo
 
 EXPOSE 8000
 

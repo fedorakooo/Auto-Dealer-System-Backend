@@ -6,10 +6,15 @@ services:
       - POSTGRES_HOST=database
       - REDIS_HOST=redis
       - MONGO_HOST=mongodb
+      # Brand pack under ./brands; switch with BRAND=toyota docker compose up -d app (no rebuild).
+      - BRAND_DIR=/app/brands/${BRAND:-demo}
+      # Optional separate database per brand for local demos; defaults to POSTGRES_NAME.
+      - POSTGRES_NAME=${BRAND_DB_NAME:-${POSTGRES_NAME}}
     ports:
       - "8000:8000"
     volumes:
       - ./logs:/app/logs
+      - ./brands:/app/brands:ro
     depends_on:
       database:
         condition: service_healthy
@@ -30,13 +35,6 @@ services:
       - POSTGRES_DB=${POSTGRES_NAME}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./db/sql/02-data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
-      - ./db/sql/03-dealership.sql:/docker-entrypoint-initdb.d/03-dealership.sql:ro
-      - ./db/sql/03-models.sql:/docker-entrypoint-initdb.d/03-models.sql:ro
-      - ./db/sql/03-users.sql:/docker-entrypoint-initdb.d/03-users.sql:ro
-      - ./db/sql/04-tasks.sql:/docker-entrypoint-initdb.d/04-tasks.sql:ro
-      - ./db/sql/05-tasks.sql:/docker-entrypoint-initdb.d/05-tasks.sql:ro
     ports:
       - "5432:5432"
     healthcheck:
@@ -44,6 +42,24 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - app-network
+
+  db-seed:
+    # Imports the catalog pack of the selected brand: docker compose --profile seed run --rm db-seed
+    build: ./
+    profiles: ["seed"]
+    env_file: ./.env
+    environment:
+      - POSTGRES_HOST=database
+      - BRAND_DIR=/app/brands/${BRAND:-demo}
+      - POSTGRES_NAME=${BRAND_DB_NAME:-${POSTGRES_NAME}}
+    volumes:
+      - ./brands:/app/brands:ro
+    command: ["sh", "-c", "python -m src.cli.import_catalog $$BRAND_DIR/catalog.yaml"]
+    depends_on:
+      database:
+        condition: service_healthy
     networks:
       - app-network
 
@@ -63,7 +79,7 @@ services:
         echo "requirepass $REDIS_PASSWORD" >> /usr/local/etc/redis/redis.conf &&
         echo "appendonly yes" >> /usr/local/etc/redis/redis.conf &&
         echo "appendfsync everysec" >> /usr/local/etc/redis/redis.conf &&
-        echo "user $REDIS_USER on >$REDIS_USER_PASSWORD ~* +@all" > /usr/local/etc/redis/users.acl &&
+        echo "user $REDIS_USER on >$REDIS_USER_PASSWORD ~* &* +@all" > /usr/local/etc/redis/users.acl &&
         redis-server /usr/local/etc/redis/redis.conf --aclfile /usr/local/etc/redis/users.acl
       '
     volumes:
