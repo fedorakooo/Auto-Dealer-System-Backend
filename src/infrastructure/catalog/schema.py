@@ -31,8 +31,8 @@ class DealershipItem(_Item):
     phone_number: str | None = Field(default=None, max_length=20)
     email: EmailStr | None = None
     opening_hours: str | None = Field(default=None, max_length=255)
-    latitude: Decimal | None = None
-    longitude: Decimal | None = None
+    latitude: Decimal = Field(ge=-90, le=90)
+    longitude: Decimal = Field(ge=-180, le=180)
     description: str | None = None
 
 
