@@ -1,0 +1,29 @@
+digraph logical_model {
+  graph [rankdir=LR, bgcolor="#f7f9fb", pad="0.35", nodesep="0.55", ranksep="0.9",
+         splines=ortho, overlap=false, outputorder=edgesfirst, size="16.1,10.9!", ratio=compress];
+  node [shape=plain, fontname="Arial"];
+  edge [color="#7c8b99", penwidth=1.0, arrowsize=0.55, arrowhead=none,
+        fontname="Arial", fontsize=9, fontcolor="#52606d"];
+  "user" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Пользователь</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">учётная запись и роль</FONT></TD></TR></TABLE>>];
+  "customer" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Клиент</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">профиль, адреса, избранное</FONT></TD></TR></TABLE>>];
+  "dealership" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Дилерский центр</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">персонал, склад, сервис</FONT></TD></TR></TABLE>>];
+  "model" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Модель автомобиля</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">двигатель, КПП, опции</FONT></TD></TR></TABLE>>];
+  "vehicle" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Автомобиль</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">VIN, цена, статус, медиа</FONT></TD></TR></TABLE>>];
+  "order" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Заказ</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">оплата и история статусов</FONT></TD></TR></TABLE>>];
+  "custom_order" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Индивидуальный заказ</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">конфигурация под клиента</FONT></TD></TR></TABLE>>];
+  "test_drive" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Тест-драйв</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">заявка и история статусов</FONT></TD></TR></TABLE>>];
+  "service_order" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>Сервисный заказ</B></FONT></TD></TR><TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">работы, запись, запчасти</FONT></TD></TR></TABLE>>];
+  "user" -> "customer" [xlabel="1 : 0..1"];
+  "customer" -> "order" [xlabel="1 : N"];
+  "customer" -> "custom_order" [xlabel="1 : N"];
+  "customer" -> "test_drive" [xlabel="1 : N"];
+  "customer" -> "service_order" [xlabel="1 : N"];
+  "dealership" -> "vehicle" [xlabel="1 : N"];
+  "dealership" -> "order" [xlabel="1 : N"];
+  "dealership" -> "service_order" [xlabel="1 : N"];
+  "model" -> "vehicle" [xlabel="1 : N"];
+  "model" -> "custom_order" [xlabel="1 : N"];
+  "vehicle" -> "order" [xlabel="1 : 0..1"];
+  "vehicle" -> "test_drive" [xlabel="1 : N"];
+  "vehicle" -> "service_order" [xlabel="1 : N"];
+}

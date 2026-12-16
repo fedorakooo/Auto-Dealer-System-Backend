@@ -4,7 +4,6 @@ from src.infrastructure.s3.s3_client import S3Client
 
 
 def get_s3_client() -> IS3Client | None:
-    """Get S3 client instance."""
     s3_settings = settings.s3_settings
     if not s3_settings.access_key or not s3_settings.secret_key:
         return None

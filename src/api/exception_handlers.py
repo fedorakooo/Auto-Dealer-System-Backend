@@ -32,6 +32,7 @@ def _errors_without_input(errors: Sequence[Any]) -> list[Any]:
     return [{k: v for k, v in e.items() if k != "input"} if isinstance(e, dict) else e for e in errors]
 
 
+# РАЗВЕ ЭТО НАДО
 def _log_error_async(request: Request, exc: Exception) -> None:
     """Schedules persisting the error to MongoDB without blocking the response."""
     mongodb_client = get_mongodb_client(request)
