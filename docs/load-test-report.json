@@ -1,0 +1,14 @@
+{
+  "target": "http://localhost:8000/api/v1/health/database",
+  "requests": 1000,
+  "concurrency": 5,
+  "duration_seconds": 18.809,
+  "requests_per_second": 53.17,
+  "p50_ms": 84.2,
+  "p95_ms": 145.07,
+  "p99_ms": 189.6,
+  "failure_percent": 0.0,
+  "statuses": {
+    "200": 1000
+  }
+}

@@ -24,6 +24,8 @@ pre-commit = "^4.2.0"
 black = "^25.1.0"
 mypy = "^1.15.0"
 ruff = "^0.12.7"
+pytest = "^8.3.5"
+httpx = "^0.28.1"
 
 [tool.black]
 line-length = 120
@@ -37,6 +39,9 @@ fix = true
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["poetry-core"]

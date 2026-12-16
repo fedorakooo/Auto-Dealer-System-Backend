@@ -6,6 +6,7 @@ from src.brand_config import (
     FeaturesConfig,
     HomeConfig,
     LocaleConfig,
+    LocalizedText,
     SeoConfig,
     SocialLink,
     ThemeConfig,
@@ -17,7 +18,7 @@ class BrandResponse(BaseModel):
 
     name: str
     short_name: str
-    tagline: str | None
+    tagline: LocalizedText | None
     legal_name: str
     logo_url: str | None
     favicon_url: str | None

@@ -1,4 +1,21 @@
 services:
+  # Vite + nginx: UI at http://localhost:3000 → API at http://localhost:8000 (see frontend/.env.example).
+  frontend:
+    build:
+      # The UI is a separate repository located next to this backend repository.
+      context: ../Auto-Dealer-System-Frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+        VITE_APP_ENV: ${VITE_APP_ENV:-production}
+    image: auto-dealer-frontend:latest
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - app
+    networks:
+      - app-network
+
   app:
     build: ./
     env_file: ./.env
@@ -10,6 +27,7 @@ services:
       - BRAND_DIR=/app/brands/${BRAND:-demo}
       # Optional separate database per brand for local demos; defaults to POSTGRES_NAME.
       - POSTGRES_NAME=${BRAND_DB_NAME:-${POSTGRES_NAME}}
+      - S3_ENDPOINT_URL=http://minio:9000
     ports:
       - "8000:8000"
     volumes:
@@ -21,6 +39,8 @@ services:
       redis:
         condition: service_started
       mongodb:
+        condition: service_started
+      minio:
         condition: service_started
     networks:
       - app-network
@@ -76,7 +96,7 @@ services:
       sh -c '
         mkdir -p /usr/local/etc/redis &&
         echo "bind 0.0.0.0" > /usr/local/etc/redis/redis.conf &&
-        echo "requirepass $REDIS_PASSWORD" >> /usr/local/etc/redis/redis.conf &&
+        echo "requid repass $REDIS_PASSWORD" >> /usr/local/etc/redis/redis.conf &&
         echo "appendonly yes" >> /usr/local/etc/redis/redis.conf &&
         echo "appendfsync everysec" >> /usr/local/etc/redis/redis.conf &&
         echo "user $REDIS_USER on >$REDIS_USER_PASSWORD ~* &* +@all" > /usr/local/etc/redis/users.acl &&
@@ -87,20 +107,19 @@ services:
     networks:
       - app-network
 
-  localstack:
-    image: localstack/localstack:2.1
-    container_name: localstack
+  minio:
+    # Last freely runnable MinIO-compatible image; Docker Hub's former minio/minio tag is unavailable.
+    image: bitnamilegacy/minio:2025.4.22-debian-12-r0
+    container_name: minio
     ports:
-      - "4566:4566"
-      - "4571:4571"
+      - "9000:9000"
+      - "9001:9001"
     environment:
-      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
-      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
-      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
-      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
-      - S3_REGION_NAME=${S3_REGION_NAME}
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY}
     volumes:
-      - localstack_data:/tmp/localstack
+      - minio_data:/data
+    command: server /data --console-address ":9001"
     networks:
       - app-network
 
@@ -122,6 +141,7 @@ volumes:
   postgres_data:
   redis_data:
   localstack_data:
+  minio_data:
   mongodb_data:
 
 networks:
