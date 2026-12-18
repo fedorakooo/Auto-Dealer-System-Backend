@@ -56,10 +56,9 @@ def test_legacy_to_extended_migration_and_concurrent_guards() -> None:
 async def _verify_database_architecture() -> None:
     connection = await _connect()
     try:
-        baseline, _, _ = load_migrations()
+        baseline, *later = load_migrations()
         async with connection.transaction():
-            for statement in baseline.statements:
-                await connection.execute(statement)
+            await connection.execute(baseline.sql)
             await connection.execute(
                 """
                 CREATE TABLE schema_migrations (
@@ -75,15 +74,15 @@ async def _verify_database_architecture() -> None:
             await connection.fetchval(
                 "SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'schema_migrations'"
             )
-            == 19
+            == 34
         )
-        assert await migrate(connection) == [2, 3]
+        assert await migrate(connection) == [migration.version for migration in later]
         assert await migrate(connection) == []
         assert (
             await connection.fetchval(
                 "SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'schema_migrations'"
             )
-            == 34
+            == 38
         )
 
         city_id = await connection.fetchval(
