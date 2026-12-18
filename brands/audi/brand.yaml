@@ -4,6 +4,7 @@ short_name: AC
 tagline: Vorsprung durch Technik
 legal_name: Audi Center Network
 logo_url: logo.svg
+favicon_url: logo.svg
 locale:
   language: ru
   locale: ru-RU

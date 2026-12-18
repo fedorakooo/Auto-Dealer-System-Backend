@@ -3,6 +3,7 @@ name: Toyota Center
 short_name: TC
 tagline: { ru: Надёжность в каждой детали, en: Reliability in every detail }
 logo_url: logo.svg
+favicon_url: logo.svg
 locale:
   language: ru
   locale: ru-BY
