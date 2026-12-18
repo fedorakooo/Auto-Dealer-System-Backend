@@ -33,15 +33,14 @@ def test_openapi_contract_is_exported() -> None:
 
     assert spec["openapi"].startswith("3.")
     assert "/api/v1/health" in spec["paths"]
-    assert "/api/v1/vehicles/search" in spec["paths"]
+    assert "/api/v1/vehicles" in spec["paths"]
 
 
 def test_static_routes_do_not_match_dynamic_id_routes() -> None:
     identifier = "00000000-0000-0000-0000-000000000001"
     expected_routes = {
         "/api/v1/dealerships/active": "/api/v1/dealerships/active",
-        "/api/v1/vehicles/search": "/api/v1/vehicles/search",
-        "/api/v1/vehicles/dealership/1": "/api/v1/vehicles/dealership/{dealership_id}",
+        "/api/v1/vehicles": "/api/v1/vehicles",
         f"/api/v1/orders/customer/{identifier}": "/api/v1/orders/customer/{customer_id}",
         f"/api/v1/custom-orders/customer/{identifier}": "/api/v1/custom-orders/customer/{customer_id}",
         f"/api/v1/customers/user/{identifier}": "/api/v1/customers/user/{user_id}",

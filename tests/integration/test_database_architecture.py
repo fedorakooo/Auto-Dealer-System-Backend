@@ -89,7 +89,8 @@ async def _verify_database_architecture() -> None:
             "INSERT INTO cities(name, country) VALUES ('Integration City', 'PL') RETURNING id"
         )
         dealership_id = await connection.fetchval(
-            "INSERT INTO dealerships(name, address, city_id) VALUES ('Integration Dealer', 'Test', $1) RETURNING id",
+            "INSERT INTO dealerships(name, address, city_id, latitude, longitude) "
+            "VALUES ('Integration Dealer', 'Test', $1, 0, 0) RETURNING id",
             city_id,
         )
         user_id = await connection.fetchval(
@@ -112,25 +113,28 @@ async def _verify_database_architecture() -> None:
         )
         model_id = await connection.fetchval(
             """
-            INSERT INTO models(body_type_id, engine_id, transmission_id, name, production_year_start)
-            VALUES ($1, $2, $3, 'IntegrationModel', 2026) RETURNING id
+            INSERT INTO models(body_type_id, name, production_year_start)
+            VALUES ($1, 'IntegrationModel', 2026) RETURNING id
             """,
             body_type_id,
-            engine_id,
-            transmission_id,
+        )
+        trim_id = await connection.fetchval(
+            "INSERT INTO trims(model_id, name, engine_id, transmission_id) VALUES ($1, 'Base', $2, $3) RETURNING id",
+            model_id, engine_id, transmission_id,
         )
         vehicle_id = await connection.fetchval(
             """
-            INSERT INTO vehicles(model_id, dealership_id, vin, production_year, exterior_color, price)
-            VALUES ($1, $2, 'INT12345678901234', 2026, 'black', 10000) RETURNING id
+            INSERT INTO vehicles(model_id, dealership_id, vin, production_year, exterior_color, price, trim_id)
+            VALUES ($1, $2, 'ANT12345678901234', 2026, 'black', 10000, $3) RETURNING id
             """,
             model_id,
             dealership_id,
+            trim_id,
         )
         await connection.execute("UPDATE vehicles SET price = 11000 WHERE id = $1", vehicle_id)
         assert (
             await connection.fetchval("SELECT count(*) FROM vehicle_price_history WHERE vehicle_id = $1", vehicle_id)
-            == 1
+            == 2
         )
 
         order_id = await connection.fetchval(
@@ -143,7 +147,7 @@ async def _verify_database_architecture() -> None:
             dealership_id,
         )
         await connection.execute("UPDATE orders SET status = 'processing' WHERE id = $1", order_id)
-        assert await connection.fetchval("SELECT count(*) FROM order_status_history WHERE order_id = $1", order_id) == 1
+        assert await connection.fetchval("SELECT count(*) FROM order_status_history WHERE order_id = $1", order_id) == 2
         await connection.execute(
             """
             INSERT INTO order_payments(order_id, amount, method, status)
