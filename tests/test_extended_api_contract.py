@@ -4,8 +4,8 @@ from src.main import app
 def test_extended_database_routes_are_in_openapi() -> None:
     paths = app.openapi()["paths"]
     required = {
-        "/api/v1/vehicles/{vehicle_id}/price-history",
-        "/api/v1/vehicles/{vehicle_id}/status-history",
+        "/api/v1/models/{model_id}/vehicles/{vehicle_id}/price-history",
+        "/api/v1/models/{model_id}/vehicles/{vehicle_id}/status-history",
         "/api/v1/orders/{order_id}/payments",
         "/api/v1/orders/{order_id}/status-history",
         "/api/v1/customers/me/addresses",
@@ -30,6 +30,6 @@ def test_critical_creates_require_idempotency_key() -> None:
 
 
 def test_extended_lists_have_bounded_limits() -> None:
-    operation = app.openapi()["paths"]["/api/v1/vehicles/{vehicle_id}/price-history"]["get"]
+    operation = app.openapi()["paths"]["/api/v1/models/{model_id}/vehicles/{vehicle_id}/price-history"]["get"]
     limit = next(item for item in operation["parameters"] if item["name"] == "limit")
     assert limit["schema"]["maximum"] == 100

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Auto Dealer System API",
+    "title": "Auto Dealer API",
     "version": "1.0.0"
   },
   "paths": {
@@ -11,6 +11,7 @@
           "Auth"
         ],
         "summary": "Signup",
+        "description": "Registers a new user account.",
         "operationId": "signup_api_v1_auth_signup_post",
         "requestBody": {
           "content": {
@@ -58,6 +59,7 @@
           "Auth"
         ],
         "summary": "Signin",
+        "description": "Authenticates a user by email and password and issues tokens.",
         "operationId": "signin_api_v1_auth_signin_post",
         "requestBody": {
           "content": {
@@ -159,6 +161,7 @@
           "Auth"
         ],
         "summary": "Auth Refresh",
+        "description": "Exchanges a refresh token for a new token pair.",
         "operationId": "auth_refresh_api_v1_auth_refresh_post",
         "requestBody": {
           "content": {
@@ -209,6 +212,7 @@
           "Auth"
         ],
         "summary": "Logout",
+        "description": "Invalidates the given refresh token.",
         "operationId": "logout_api_v1_auth_logout_post",
         "requestBody": {
           "content": {
@@ -292,6 +296,126 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/brand": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Get Brand",
+        "description": "Public white-label configuration of this deployment.",
+        "operationId": "get_brand_api_v1_brand_get",
+        "parameters": [
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Brand unchanged since the given ETag"
+          },
+          "500": {
+            "description": "Unexpected server error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand/assets/{file_name}": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Get Brand Asset",
+        "description": "Serves a file from the mounted brand assets directory.",
+        "operationId": "get_brand_asset_api_v1_brand_assets__file_name__get",
+        "parameters": [
+          {
+            "name": "file_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Asset not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lookups": {
+      "get": {
+        "tags": [
+          "Lookups"
+        ],
+        "summary": "Get Lookups",
+        "description": "Body types, engines, transmissions and enum codes used by catalog filters and forms.",
+        "operationId": "get_lookups_api_v1_lookups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupsResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error"
           }
         }
       }
@@ -1231,6 +1355,7 @@
           "dealerships"
         ],
         "summary": "Create Dealership",
+        "description": "Creates a dealership.",
         "operationId": "create_dealership_api_v1_dealerships_post",
         "security": [
           {
@@ -1290,6 +1415,7 @@
           "dealerships"
         ],
         "summary": "List Dealerships",
+        "description": "Lists dealerships with filtering and pagination.",
         "operationId": "list_dealerships_api_v1_dealerships_get",
         "parameters": [
           {
@@ -1349,6 +1475,7 @@
           "dealerships"
         ],
         "summary": "Get Dealership",
+        "description": "Returns a dealership by ID.",
         "operationId": "get_dealership_api_v1_dealerships__dealership_id__get",
         "parameters": [
           {
@@ -1395,6 +1522,7 @@
           "dealerships"
         ],
         "summary": "Update Dealership",
+        "description": "Updates a dealership.",
         "operationId": "update_dealership_api_v1_dealerships__dealership_id__patch",
         "security": [
           {
@@ -1440,7 +1568,7 @@
             "description": "Invalid or expired token"
           },
           "403": {
-            "description": "Requesting user is blocked or doesn't have access to this request"
+            "description": "Only an admin or an employee of this dealership"
           },
           "404": {
             "description": "Dealership or city not found"
@@ -1465,6 +1593,7 @@
           "dealerships"
         ],
         "summary": "Delete Dealership",
+        "description": "Deletes a dealership.",
         "operationId": "delete_dealership_api_v1_dealerships__dealership_id__delete",
         "security": [
           {
@@ -1517,6 +1646,7 @@
           "dealerships"
         ],
         "summary": "Get Active Dealerships",
+        "description": "Lists active dealerships.",
         "operationId": "get_active_dealerships_api_v1_dealerships_active_get",
         "responses": {
           "200": {
@@ -1539,12 +1669,50 @@
         }
       }
     },
+    "/api/v1/dealerships/managed": {
+      "get": {
+        "tags": [
+          "dealerships"
+        ],
+        "summary": "Get Managed Dealerships",
+        "description": "Dealerships the user may manage: every one for an admin, the own one for an employee.",
+        "operationId": "get_managed_dealerships_api_v1_dealerships_managed_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DealershipResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Managed Dealerships Api V1 Dealerships Managed Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Staff only"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/dealerships/city/{city_id}": {
       "get": {
         "tags": [
           "dealerships"
         ],
         "summary": "Get Dealerships By City",
+        "description": "Lists dealerships in a city.",
         "operationId": "get_dealerships_by_city_api_v1_dealerships_city__city_id__get",
         "parameters": [
           {
@@ -1594,6 +1762,7 @@
           "dealerships"
         ],
         "summary": "Get Dealerships By Country",
+        "description": "Lists dealerships in a country.",
         "operationId": "get_dealerships_by_country_api_v1_dealerships_country__country__get",
         "parameters": [
           {
@@ -1637,12 +1806,832 @@
         }
       }
     },
+    "/api/v1/dealerships/{dealership_id}/media": {
+      "get": {
+        "tags": [
+          "dealership-media"
+        ],
+        "summary": "List Dealership Media",
+        "description": "Lists photos of a dealership gallery.",
+        "operationId": "list_dealership_media_api_v1_dealerships__dealership_id__media_get",
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipMediaListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dealership or media not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "dealership-media"
+        ],
+        "summary": "Upload Dealership Media",
+        "description": "Uploads a photo to a dealership gallery.",
+        "operationId": "upload_dealership_media_api_v1_dealerships__dealership_id__media_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_dealership_media_api_v1_dealerships__dealership_id__media_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipMediaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or S3 not configured"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Only an admin or an employee of this dealership"
+          },
+          "404": {
+            "description": "Dealership or media not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/media/{media_id}/file": {
+      "get": {
+        "tags": [
+          "dealership-media"
+        ],
+        "summary": "Get Dealership Media File",
+        "description": "Streams the file of a dealership photo.",
+        "operationId": "get_dealership_media_file_api_v1_dealerships__dealership_id__media__media_id__file_get",
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Dealership or media not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/media/{media_id}": {
+      "patch": {
+        "tags": [
+          "dealership-media"
+        ],
+        "summary": "Update Dealership Media",
+        "description": "Updates metadata of a dealership photo.",
+        "operationId": "update_dealership_media_api_v1_dealerships__dealership_id__media__media_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealershipMediaUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipMediaResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Only an admin or an employee of this dealership"
+          },
+          "404": {
+            "description": "Dealership or media not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dealership-media"
+        ],
+        "summary": "Delete Dealership Media",
+        "description": "Deletes a dealership photo.",
+        "operationId": "delete_dealership_media_api_v1_dealerships__dealership_id__media__media_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Only an admin or an employee of this dealership"
+          },
+          "404": {
+            "description": "Dealership or media not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/reviews": {
+      "get": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "List Dealership Reviews",
+        "description": "Lists reviews of a dealership; hidden ones only for staff.",
+        "operationId": "list_dealership_reviews_api_v1_dealerships__dealership_id__reviews_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "include_hidden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also return moderated reviews; staff of the dealership only",
+              "default": false,
+              "title": "Include Hidden"
+            },
+            "description": "Also return moderated reviews; staff of the dealership only"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipReviewsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "include_hidden requires the dealership's staff"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Create Dealership Review",
+        "description": "Creates a review of a dealership by the requesting customer.",
+        "operationId": "create_dealership_review_api_v1_dealerships__dealership_id__reviews_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealershipReviewCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or the dealership is already reviewed"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/reviews/{review_id}": {
+      "patch": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Update Dealership Review",
+        "description": "Updates the requesting customer's dealership review.",
+        "operationId": "update_dealership_review_api_v1_dealerships__dealership_id__reviews__review_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealershipReviewUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipReviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Delete Dealership Review",
+        "description": "Deletes a dealership review.",
+        "operationId": "delete_dealership_review_api_v1_dealerships__dealership_id__reviews__review_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/reviews/{review_id}/visibility": {
+      "patch": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Set Dealership Review Visibility",
+        "description": "Hides or shows a dealership review (moderation).",
+        "operationId": "set_dealership_review_visibility_api_v1_dealerships__dealership_id__reviews__review_id__visibility_patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealershipReviewVisibilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipReviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/reviews/{review_id}/comments": {
+      "post": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Add Dealership Review Comment",
+        "description": "Adds a comment to a dealership review.",
+        "operationId": "add_dealership_review_comment_api_v1_dealerships__dealership_id__reviews__review_id__comments_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DealershipReviewCommentCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DealershipReviewCommentResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dealerships/{dealership_id}/reviews/{review_id}/comments/{comment_id}": {
+      "delete": {
+        "tags": [
+          "dealership-reviews"
+        ],
+        "summary": "Delete Dealership Review Comment",
+        "description": "Deletes a comment of a dealership review.",
+        "operationId": "delete_dealership_review_comment_api_v1_dealerships__dealership_id__reviews__review_id__comments__comment_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dealership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Review Id"
+            }
+          },
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user doesn't have access to this review"
+          },
+          "404": {
+            "description": "Dealership, review or comment not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/models": {
       "post": {
         "tags": [
           "models"
         ],
         "summary": "Create Model",
+        "description": "Creates a vehicle model.",
         "operationId": "create_model_api_v1_models_post",
         "security": [
           {
@@ -1679,9 +2668,6 @@
           "403": {
             "description": "Requesting user is blocked or doesn't have access to this request"
           },
-          "404": {
-            "description": "Engine or transmission not found"
-          },
           "500": {
             "description": "Unexpected server error"
           },
@@ -1702,6 +2688,7 @@
           "models"
         ],
         "summary": "List Models",
+        "description": "Lists vehicle models with filtering and pagination.",
         "operationId": "list_models_api_v1_models_get",
         "parameters": [
           {
@@ -1850,6 +2837,7 @@
           "models"
         ],
         "summary": "Get Model",
+        "description": "Returns a vehicle model by ID.",
         "operationId": "get_model_api_v1_models__model_id__get",
         "parameters": [
           {
@@ -1897,6 +2885,7 @@
           "models"
         ],
         "summary": "Update Model",
+        "description": "Updates a vehicle model.",
         "operationId": "update_model_api_v1_models__model_id__patch",
         "security": [
           {
@@ -1946,7 +2935,7 @@
             "description": "Requesting user is blocked or doesn't have access to this request"
           },
           "404": {
-            "description": "Model, engine or transmission not found"
+            "description": "Model not found"
           },
           "500": {
             "description": "Unexpected server error"
@@ -1968,6 +2957,7 @@
           "models"
         ],
         "summary": "Delete Model",
+        "description": "Deletes a vehicle model.",
         "operationId": "delete_model_api_v1_models__model_id__delete",
         "security": [
           {
@@ -2327,6 +3317,1390 @@
           },
           "500": {
             "description": "Unexpected server error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/trims": {
+      "get": {
+        "tags": [
+          "trims"
+        ],
+        "summary": "List Model Trims",
+        "description": "Lists trims of a model.",
+        "operationId": "list_model_trims_api_v1_models__model_id__trims_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Model not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "trims"
+        ],
+        "summary": "Create Trim",
+        "description": "Creates a trim of a model.",
+        "operationId": "create_trim_api_v1_models__model_id__trims_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or duplicate trim name"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model, engine or transmission not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trims/{trim_id}": {
+      "get": {
+        "tags": [
+          "trims"
+        ],
+        "summary": "Get Trim",
+        "description": "Returns a trim by ID.",
+        "operationId": "get_trim_api_v1_trims__trim_id__get",
+        "parameters": [
+          {
+            "name": "trim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Trim not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "trims"
+        ],
+        "summary": "Update Trim",
+        "description": "Updates a trim.",
+        "operationId": "update_trim_api_v1_trims__trim_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or duplicate trim name"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Trim, engine or transmission not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "trims"
+        ],
+        "summary": "Delete Trim",
+        "description": "Deletes a trim that no vehicle or custom order uses.",
+        "operationId": "delete_trim_api_v1_trims__trim_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trim Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Trim is used by vehicles or custom orders"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Trim not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "List Model Vehicles",
+        "description": "Lists vehicles of a model with filtering and pagination.",
+        "operationId": "list_model_vehicles_api_v1_models__model_id__vehicles_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VehicleSortField"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrderField",
+              "default": "asc"
+            }
+          },
+          {
+            "name": "trim_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trim Id"
+            }
+          },
+          {
+            "name": "dealership_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dealership Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VehicleStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Price"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Price"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Create Model Vehicle",
+        "description": "Creates a vehicle of a model.",
+        "operationId": "create_model_vehicle_api_v1_models__model_id__vehicles_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or the trim belongs to another model"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model, trim or dealership not found"
+          },
+          "409": {
+            "description": "Vehicle with given VIN already exists"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Get Model Vehicle",
+        "description": "Returns a vehicle of a model.",
+        "operationId": "get_model_vehicle_api_v1_models__model_id__vehicles__vehicle_id__get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Update Model Vehicle",
+        "description": "Updates a vehicle of a model.",
+        "operationId": "update_model_vehicle_api_v1_models__model_id__vehicles__vehicle_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or the trim belongs to another model"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "409": {
+            "description": "Vehicle with given VIN already exists"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Delete Model Vehicle",
+        "description": "Deletes a vehicle of a model.",
+        "operationId": "delete_model_vehicle_api_v1_models__model_id__vehicles__vehicle_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/price-history": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Vehicle Price History",
+        "description": "Returns the price history of a vehicle.",
+        "operationId": "vehicle_price_history_api_v1_models__model_id__vehicles__vehicle_id__price_history_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/status-history": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Vehicle Status History",
+        "description": "Returns the status history of a vehicle.",
+        "operationId": "vehicle_status_history_api_v1_models__model_id__vehicles__vehicle_id__status_history_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/status": {
+      "post": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Add Vehicle Status",
+        "description": "Records a status change of a vehicle.",
+        "operationId": "add_vehicle_status_api_v1_models__model_id__vehicles__vehicle_id__status_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleStatusCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/media": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "List Vehicle Media",
+        "description": "Lists media of a vehicle.",
+        "operationId": "list_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_get",
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleMediaListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Upload Vehicle Media",
+        "description": "Uploads a media file to a vehicle.",
+        "operationId": "upload_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleMediaResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or S3 not configured"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Delete All Vehicle Media",
+        "description": "Deletes all media of a vehicle.",
+        "operationId": "delete_all_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/media/{media_id}/file": {
+      "get": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Get Vehicle Media File",
+        "description": "Streams a media file of a vehicle.",
+        "operationId": "get_vehicle_media_file_api_v1_models__model_id__vehicles__vehicle_id__media__media_id__file_get",
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models/{model_id}/vehicles/{vehicle_id}/media/{media_id}": {
+      "patch": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Update Vehicle Media",
+        "description": "Updates metadata of a vehicle media file.",
+        "operationId": "update_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media__media_id__patch",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleMediaUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleMediaResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "vehicles"
+        ],
+        "summary": "Delete Vehicle Media",
+        "description": "Deletes a media file of a vehicle.",
+        "operationId": "delete_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media__media_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Media Id"
+            }
+          },
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Invalid or expired token"
+          },
+          "403": {
+            "description": "Requesting user is blocked or doesn't have access to this request"
+          },
+          "404": {
+            "description": "Model or vehicle not found, or the vehicle is of another model"
           },
           "422": {
             "description": "Validation Error",
@@ -2937,74 +5311,13 @@
       }
     },
     "/api/v1/vehicles": {
-      "post": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Create Vehicle",
-        "operationId": "create_vehicle_api_v1_vehicles_post",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VehicleCreateRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VehicleResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Invalid or expired token"
-          },
-          "403": {
-            "description": "Requesting user is blocked or doesn't have access to this request"
-          },
-          "404": {
-            "description": "Model or dealership not found"
-          },
-          "409": {
-            "description": "Vehicle with given VIN already exists"
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
       "get": {
         "tags": [
           "vehicles"
         ],
-        "summary": "List Vehicles",
-        "operationId": "list_vehicles_api_v1_vehicles_get",
+        "summary": "Search Vehicles",
+        "description": "Searches vehicles across all models.",
+        "operationId": "search_vehicles_api_v1_vehicles_get",
         "parameters": [
           {
             "name": "page",
@@ -3072,6 +5385,74 @@
             }
           },
           {
+            "name": "model_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring of the model name",
+              "title": "Model Name"
+            },
+            "description": "Case-insensitive substring of the model name"
+          },
+          {
+            "name": "body_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Body type name, case-insensitive (e.g. Sedan)",
+              "title": "Body Type"
+            },
+            "description": "Body type name, case-insensitive (e.g. Sedan)"
+          },
+          {
+            "name": "fuel_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FuelType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fuel Type"
+            }
+          },
+          {
+            "name": "transmission_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TransmissionType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Transmission Type"
+            }
+          },
+          {
             "name": "dealership_id",
             "in": "query",
             "required": false,
@@ -3088,19 +5469,19 @@
             }
           },
           {
-            "name": "is_active",
+            "name": "status",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "boolean"
+                  "$ref": "#/components/schemas/VehicleStatus"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Is Active"
+              "title": "Status"
             }
           },
           {
@@ -3110,7 +5491,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0
                 },
                 {
                   "type": "null"
@@ -3126,7 +5508,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "number"
+                  "type": "number",
+                  "minimum": 0
                 },
                 {
                   "type": "null"
@@ -3147,374 +5530,6 @@
               }
             }
           },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/vehicles/{vehicle_id}": {
-      "get": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Get Vehicle",
-        "operationId": "get_vehicle_api_v1_vehicles__vehicle_id__get",
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VehicleResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Vehicle not found"
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Update Vehicle",
-        "operationId": "update_vehicle_api_v1_vehicles__vehicle_id__patch",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VehicleUpdateRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VehicleResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error"
-          },
-          "401": {
-            "description": "Invalid or expired token"
-          },
-          "403": {
-            "description": "Requesting user is blocked or doesn't have access to this request"
-          },
-          "404": {
-            "description": "Vehicle, model or dealership not found"
-          },
-          "409": {
-            "description": "Vehicle with given VIN already exists"
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Delete Vehicle",
-        "operationId": "delete_vehicle_api_v1_vehicles__vehicle_id__delete",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "401": {
-            "description": "Invalid or expired token"
-          },
-          "403": {
-            "description": "Requesting user is blocked or doesn't have access to this request"
-          },
-          "404": {
-            "description": "Vehicle not found"
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/vehicles/search": {
-      "get": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Search Vehicles",
-        "operationId": "search_vehicles_api_v1_vehicles_search_get",
-        "parameters": [
-          {
-            "name": "model_name",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Model Name"
-            }
-          },
-          {
-            "name": "body_type",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Body Type"
-            }
-          },
-          {
-            "name": "fuel_type",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Fuel Type"
-            }
-          },
-          {
-            "name": "transmission_type",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Transmission Type"
-            }
-          },
-          {
-            "name": "min_price",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
-              "minimum": 0,
-              "default": 0,
-              "title": "Min Price"
-            }
-          },
-          {
-            "name": "max_price",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
-              "minimum": 0,
-              "default": 99999999,
-              "title": "Max Price"
-            }
-          },
-          {
-            "name": "dealership_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Dealership Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VehicleResponse"
-                  },
-                  "title": "Response Search Vehicles Api V1 Vehicles Search Get"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/vehicles/dealership/{dealership_id}": {
-      "get": {
-        "tags": [
-          "vehicles"
-        ],
-        "summary": "Get Vehicles By Dealership",
-        "operationId": "get_vehicles_by_dealership_api_v1_vehicles_dealership__dealership_id__get",
-        "parameters": [
-          {
-            "name": "dealership_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Dealership Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/VehicleResponse"
-                  },
-                  "title": "Response Get Vehicles By Dealership Api V1 Vehicles Dealership  Dealership Id  Get"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error"
-          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -3534,6 +5549,7 @@
           "orders"
         ],
         "summary": "Create Order",
+        "description": "Creates an order for an in-stock vehicle.",
         "operationId": "create_order_api_v1_orders_post",
         "security": [
           {
@@ -3593,6 +5609,7 @@
           "orders"
         ],
         "summary": "List Orders",
+        "description": "Lists orders; customers only ever see their own.",
         "operationId": "list_orders_api_v1_orders_get",
         "security": [
           {
@@ -3738,6 +5755,7 @@
           "orders"
         ],
         "summary": "Get Order",
+        "description": "Returns an order by ID.",
         "operationId": "get_order_api_v1_orders__order_id__get",
         "security": [
           {
@@ -3796,6 +5814,7 @@
           "orders"
         ],
         "summary": "Update Order",
+        "description": "Updates an order.",
         "operationId": "update_order_api_v1_orders__order_id__patch",
         "security": [
           {
@@ -3867,6 +5886,7 @@
           "orders"
         ],
         "summary": "Delete Order",
+        "description": "Deletes an order.",
         "operationId": "delete_order_api_v1_orders__order_id__delete",
         "security": [
           {
@@ -3920,6 +5940,7 @@
           "orders"
         ],
         "summary": "Get Orders By Customer",
+        "description": "Lists orders of a customer.",
         "operationId": "get_orders_by_customer_api_v1_orders_customer__customer_id__get",
         "security": [
           {
@@ -3981,6 +6002,7 @@
           "orders"
         ],
         "summary": "Get Orders By Dealership",
+        "description": "Lists orders of a dealership.",
         "operationId": "get_orders_by_dealership_api_v1_orders_dealership__dealership_id__get",
         "security": [
           {
@@ -4041,6 +6063,7 @@
           "orders"
         ],
         "summary": "Update Order Status",
+        "description": "Changes the status of an order.",
         "operationId": "update_order_status_api_v1_orders__order_id__status_patch",
         "security": [
           {
@@ -4111,9 +6134,10 @@
     "/api/v1/custom-orders": {
       "post": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Create Custom Order",
+        "description": "Creates a custom (build-to-order) order.",
         "operationId": "create_custom_order_api_v1_custom_orders_post",
         "requestBody": {
           "content": {
@@ -4146,7 +6170,7 @@
             "description": "Requesting user is blocked or doesn't have access to this request"
           },
           "404": {
-            "description": "Customer, model, engine, transmission or dealership not found"
+            "description": "Customer, trim or dealership not found"
           },
           "500": {
             "description": "Unexpected server error"
@@ -4172,9 +6196,10 @@
     "/api/v1/custom-orders/{custom_order_id}": {
       "get": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Get Custom Order",
+        "description": "Returns a custom order by ID.",
         "operationId": "get_custom_order_api_v1_custom_orders__custom_order_id__get",
         "security": [
           {
@@ -4230,9 +6255,10 @@
       },
       "patch": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Update Custom Order",
+        "description": "Updates a custom order.",
         "operationId": "update_custom_order_api_v1_custom_orders__custom_order_id__patch",
         "security": [
           {
@@ -4282,7 +6308,7 @@
             "description": "Requesting user is blocked or doesn't have access to this request"
           },
           "404": {
-            "description": "Custom order, model, engine or transmission not found"
+            "description": "Custom order or trim not found"
           },
           "500": {
             "description": "Unexpected server error"
@@ -4301,9 +6327,10 @@
       },
       "delete": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Delete Custom Order",
+        "description": "Deletes a custom order.",
         "operationId": "delete_custom_order_api_v1_custom_orders__custom_order_id__delete",
         "security": [
           {
@@ -4354,9 +6381,10 @@
     "/api/v1/custom-orders/customer/{customer_id}": {
       "get": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Get Custom Orders By Customer",
+        "description": "Lists custom orders of a customer.",
         "operationId": "get_custom_orders_by_customer_api_v1_custom_orders_customer__customer_id__get",
         "security": [
           {
@@ -4411,9 +6439,10 @@
     "/api/v1/custom-orders/dealership/{dealership_id}": {
       "get": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Get Custom Orders By Dealership",
+        "description": "Lists custom orders of a dealership.",
         "operationId": "get_custom_orders_by_dealership_api_v1_custom_orders_dealership__dealership_id__get",
         "security": [
           {
@@ -4467,9 +6496,10 @@
     "/api/v1/custom-orders/{custom_order_id}/status": {
       "patch": {
         "tags": [
-          "Сustom-orders"
+          "Custom-orders"
         ],
         "summary": "Update Custom Order Status",
+        "description": "Changes the status of a custom order.",
         "operationId": "update_custom_order_status_api_v1_custom_orders__custom_order_id__status_patch",
         "security": [
           {
@@ -5999,190 +8029,13 @@
         }
       }
     },
-    "/api/v1/vehicles/{vehicle_id}/price-history": {
-      "get": {
-        "tags": [
-          "extended-operations"
-        ],
-        "summary": "Vehicle Price History",
-        "operationId": "vehicle_price_history_api_v1_vehicles__vehicle_id__price_history_get",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationsResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/vehicles/{vehicle_id}/status-history": {
-      "get": {
-        "tags": [
-          "extended-operations"
-        ],
-        "summary": "Vehicle Status History",
-        "operationId": "vehicle_status_history_api_v1_vehicles__vehicle_id__status_history_get",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 100,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationsResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/vehicles/{vehicle_id}/status": {
-      "post": {
-        "tags": [
-          "extended-operations"
-        ],
-        "summary": "Add Vehicle Status",
-        "operationId": "add_vehicle_status_api_v1_vehicles__vehicle_id__status_post",
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "vehicle_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Vehicle Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VehicleStatusCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperationResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/orders/{order_id}/status-history": {
       "get": {
         "tags": [
           "extended-operations"
         ],
         "summary": "Order Status History",
+        "description": "Returns the status history of an order.",
         "operationId": "order_status_history_api_v1_orders__order_id__status_history_get",
         "security": [
           {
@@ -6243,6 +8096,7 @@
           "extended-operations"
         ],
         "summary": "Order Payments",
+        "description": "Lists payments of an order.",
         "operationId": "order_payments_api_v1_orders__order_id__payments_get",
         "security": [
           {
@@ -6301,6 +8155,7 @@
           "extended-operations"
         ],
         "summary": "Create Payment",
+        "description": "Records a payment for an order.",
         "operationId": "create_payment_api_v1_orders__order_id__payments_post",
         "security": [
           {
@@ -6370,6 +8225,7 @@
           "extended-operations"
         ],
         "summary": "Addresses",
+        "description": "Lists addresses of the requesting customer.",
         "operationId": "addresses_api_v1_customers_me_addresses_get",
         "responses": {
           "200": {
@@ -6394,6 +8250,7 @@
           "extended-operations"
         ],
         "summary": "Create Address",
+        "description": "Adds an address for the requesting customer.",
         "operationId": "create_address_api_v1_customers_me_addresses_post",
         "requestBody": {
           "content": {
@@ -6440,6 +8297,7 @@
           "extended-operations"
         ],
         "summary": "Delete Address",
+        "description": "Deletes an address of the requesting customer.",
         "operationId": "delete_address_api_v1_customers_me_addresses__address_id__delete",
         "security": [
           {
@@ -6479,6 +8337,7 @@
           "extended-operations"
         ],
         "summary": "Update Address",
+        "description": "Replaces an address of the requesting customer.",
         "operationId": "update_address_api_v1_customers_me_addresses__address_id__put",
         "security": [
           {
@@ -6537,6 +8396,7 @@
           "extended-operations"
         ],
         "summary": "Employee Profiles",
+        "description": "Lists employee profiles.",
         "operationId": "employee_profiles_api_v1_employees_get",
         "security": [
           {
@@ -6585,6 +8445,7 @@
           "extended-operations"
         ],
         "summary": "Create Employee Profile",
+        "description": "Creates an employee profile.",
         "operationId": "create_employee_profile_api_v1_employees_post",
         "security": [
           {
@@ -6631,6 +8492,7 @@
           "extended-operations"
         ],
         "summary": "Service Catalog",
+        "description": "Lists services offered by the service department.",
         "operationId": "service_catalog_api_v1_service_catalog_get",
         "security": [
           {
@@ -6681,6 +8543,7 @@
           "extended-operations"
         ],
         "summary": "Create Appointment",
+        "description": "Books a service appointment for the requesting customer.",
         "operationId": "create_appointment_api_v1_service_appointments_post",
         "security": [
           {
@@ -6738,6 +8601,7 @@
           "extended-operations"
         ],
         "summary": "Appointments",
+        "description": "Lists service appointments visible to the requesting user.",
         "operationId": "appointments_api_v1_service_appointments_get",
         "security": [
           {
@@ -6788,6 +8652,7 @@
           "extended-operations"
         ],
         "summary": "Change Appointment Status",
+        "description": "Changes the status of a service appointment.",
         "operationId": "change_appointment_status_api_v1_service_appointments__appointment_id__status_patch",
         "security": [
           {
@@ -6846,6 +8711,7 @@
           "extended-operations"
         ],
         "summary": "Delete Appointment",
+        "description": "Cancels a service appointment of the requesting customer.",
         "operationId": "delete_appointment_api_v1_service_appointments__appointment_id__delete",
         "security": [
           {
@@ -6887,6 +8753,7 @@
           "extended-operations"
         ],
         "summary": "Create Service Order",
+        "description": "Creates a service order.",
         "operationId": "create_service_order_api_v1_service_orders_post",
         "security": [
           {
@@ -6931,6 +8798,7 @@
           "extended-operations"
         ],
         "summary": "Service Orders",
+        "description": "Lists service orders.",
         "operationId": "service_orders_api_v1_service_orders_get",
         "security": [
           {
@@ -6981,6 +8849,7 @@
           "extended-operations"
         ],
         "summary": "Add Service Item",
+        "description": "Adds a work or part item to a service order.",
         "operationId": "add_service_item_api_v1_service_orders__order_id__items_post",
         "security": [
           {
@@ -7039,6 +8908,7 @@
           "extended-operations"
         ],
         "summary": "Change Service Order Status",
+        "description": "Changes the status of a service order.",
         "operationId": "change_service_order_status_api_v1_service_orders__order_id__status_patch",
         "security": [
           {
@@ -7097,6 +8967,7 @@
           "extended-operations"
         ],
         "summary": "Inventory",
+        "description": "Lists spare-part inventory of a dealership.",
         "operationId": "inventory_api_v1_dealerships__dealership_id__inventory_get",
         "security": [
           {
@@ -7166,6 +9037,7 @@
           "extended-operations"
         ],
         "summary": "Spare Parts",
+        "description": "Lists the spare-part catalog.",
         "operationId": "spare_parts_api_v1_parts_get",
         "security": [
           {
@@ -7216,6 +9088,7 @@
           "extended-operations"
         ],
         "summary": "Reserve Part",
+        "description": "Reserves a spare part from a dealership inventory.",
         "operationId": "reserve_part_api_v1_dealerships__dealership_id__inventory__part_id__reservations_post",
         "security": [
           {
@@ -7343,7 +9216,8 @@
           "city",
           "address_line_1"
         ],
-        "title": "AddressCreate"
+        "title": "AddressCreate",
+        "description": "Request body for a customer address."
       },
       "AppointmentCreate": {
         "properties": {
@@ -7387,7 +9261,8 @@
           "dealership_id",
           "requested_datetime"
         ],
-        "title": "AppointmentCreate"
+        "title": "AppointmentCreate",
+        "description": "Request body for booking a service appointment."
       },
       "AppointmentStatusUpdate": {
         "properties": {
@@ -7407,7 +9282,8 @@
         "required": [
           "status"
         ],
-        "title": "AppointmentStatusUpdate"
+        "title": "AppointmentStatusUpdate",
+        "description": "Request body for changing a service appointment status."
       },
       "AuthType": {
         "type": "string",
@@ -7415,6 +9291,25 @@
           "BEARER"
         ],
         "title": "AuthType"
+      },
+      "BodyTypeResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "BodyTypeResponse",
+        "description": "Body type option."
       },
       "Body_auth_refresh_api_v1_auth_refresh_post": {
         "properties": {
@@ -7483,6 +9378,36 @@
         ],
         "title": "Body_signin_api_v1_auth_signin_post"
       },
+      "Body_upload_dealership_media_api_v1_dealerships__dealership_id__media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_dealership_media_api_v1_dealerships__dealership_id__media_post"
+      },
       "Body_upload_model_media_api_v1_model_media_upload_post": {
         "properties": {
           "model_id": {
@@ -7518,6 +9443,144 @@
           "file"
         ],
         "title": "Body_upload_model_media_api_v1_model_media_upload_post"
+      },
+      "Body_upload_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_vehicle_media_api_v1_models__model_id__vehicles__vehicle_id__media_post"
+      },
+      "BrandResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "short_name": {
+            "type": "string",
+            "title": "Short Name"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tagline"
+          },
+          "legal_name": {
+            "type": "string",
+            "title": "Legal Name"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "favicon_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favicon Url"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/LocaleConfig"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeConfig"
+          },
+          "contacts": {
+            "$ref": "#/components/schemas/ContactsConfig"
+          },
+          "social": {
+            "items": {
+              "$ref": "#/components/schemas/SocialLink"
+            },
+            "type": "array",
+            "title": "Social"
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoConfig"
+          },
+          "home": {
+            "$ref": "#/components/schemas/HomeConfig"
+          },
+          "features": {
+            "$ref": "#/components/schemas/FeaturesConfig"
+          },
+          "demo": {
+            "$ref": "#/components/schemas/DemoConfig"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "short_name",
+          "tagline",
+          "legal_name",
+          "logo_url",
+          "favicon_url",
+          "locale",
+          "theme",
+          "contacts",
+          "social",
+          "seo",
+          "home",
+          "features",
+          "demo"
+        ],
+        "title": "BrandResponse",
+        "description": "Public brand configuration; asset references are already resolved to URLs."
       },
       "CitiesResponse": {
         "properties": {
@@ -7604,6 +9667,125 @@
         "type": "object",
         "title": "CityUpdateRequest"
       },
+      "ContactsConfig": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9]\\d{6,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "phone_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Display"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "location_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Line"
+          },
+          "working_hours": {
+            "items": {
+              "$ref": "#/components/schemas/WorkingHours"
+            },
+            "type": "array",
+            "title": "Working Hours"
+          },
+          "service_hours_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Hours Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ContactsConfig",
+        "description": "Public contacts of the brand."
+      },
       "CustomOrderCreateRequest": {
         "properties": {
           "customer_id": {
@@ -7615,18 +9797,10 @@
             "type": "integer",
             "title": "Dealership Id"
           },
-          "model_id": {
+          "trim_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Model Id"
-          },
-          "engine_id": {
-            "type": "integer",
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "type": "integer",
-            "title": "Transmission Id"
+            "title": "Trim Id"
           },
           "exterior_color": {
             "type": "string",
@@ -7674,9 +9848,7 @@
         "required": [
           "customer_id",
           "dealership_id",
-          "model_id",
-          "engine_id",
-          "transmission_id",
+          "trim_id",
           "exterior_color"
         ],
         "title": "CustomOrderCreateRequest",
@@ -7703,13 +9875,10 @@
             "format": "uuid",
             "title": "Model Id"
           },
-          "engine_id": {
-            "type": "integer",
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "type": "integer",
-            "title": "Transmission Id"
+          "trim_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Trim Id"
           },
           "exterior_color": {
             "type": "string",
@@ -7796,8 +9965,7 @@
           "customer_id",
           "dealership_id",
           "model_id",
-          "engine_id",
-          "transmission_id",
+          "trim_id",
           "exterior_color"
         ],
         "title": "CustomOrderResponse",
@@ -7831,7 +9999,7 @@
       },
       "CustomOrderUpdateRequest": {
         "properties": {
-          "model_id": {
+          "trim_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -7841,29 +10009,7 @@
                 "type": "null"
               }
             ],
-            "title": "Model Id"
-          },
-          "engine_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Transmission Id"
+            "title": "Trim Id"
           },
           "exterior_color": {
             "anyOf": [
@@ -8109,14 +10255,13 @@
           "latitude": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
               },
               {
                 "type": "string",
                 "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              },
-              {
-                "type": "null"
               }
             ],
             "title": "Latitude"
@@ -8124,14 +10269,13 @@
           "longitude": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
               },
               {
                 "type": "string",
                 "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              },
-              {
-                "type": "null"
               }
             ],
             "title": "Longitude"
@@ -8140,16 +10284,169 @@
             "type": "boolean",
             "title": "Is Active",
             "default": true
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           }
         },
         "type": "object",
         "required": [
           "name",
           "address",
-          "city_id"
+          "city_id",
+          "latitude",
+          "longitude"
         ],
         "title": "DealershipCreateRequest",
         "description": "Request body for creating a dealership."
+      },
+      "DealershipMediaListResponse": {
+        "properties": {
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/DealershipMediaResponse"
+            },
+            "type": "array",
+            "title": "Media"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media"
+        ],
+        "title": "DealershipMediaListResponse",
+        "description": "List of dealership photos."
+      },
+      "DealershipMediaResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "dealership_id": {
+            "type": "integer",
+            "title": "Dealership Id"
+          },
+          "file_url": {
+            "type": "string",
+            "title": "File Url"
+          },
+          "media_type": {
+            "$ref": "#/components/schemas/MediaType"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "default": 0
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dealership_id",
+          "file_url",
+          "media_type"
+        ],
+        "title": "DealershipMediaResponse",
+        "description": "Dealership photo returned by the API."
+      },
+      "DealershipMediaUpdateRequest": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Blank text clears the caption"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          }
+        },
+        "type": "object",
+        "title": "DealershipMediaUpdateRequest",
+        "description": "Request body for updating dealership photo metadata."
+      },
+      "DealershipRatingSummaryResponse": {
+        "properties": {
+          "reviews_count": {
+            "type": "integer",
+            "title": "Reviews Count"
+          },
+          "average_rating": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Rating"
+          },
+          "distribution": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Distribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviews_count",
+          "distribution"
+        ],
+        "title": "DealershipRatingSummaryResponse",
+        "description": "Aggregated rating of a dealership."
       },
       "DealershipResponse": {
         "properties": {
@@ -8232,6 +10529,132 @@
             "title": "Is Active",
             "default": true
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "rating_average": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Average"
+          },
+          "reviews_count": {
+            "type": "integer",
+            "title": "Reviews Count",
+            "default": 0
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "address",
+          "city_id"
+        ],
+        "title": "DealershipResponse",
+        "description": "Single dealership response model."
+      },
+      "DealershipReviewCommentCreateRequest": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "DealershipReviewCommentCreateRequest",
+        "description": "Request body for commenting on a dealership review."
+      },
+      "DealershipReviewCommentResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "review_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Review Id"
+          },
+          "author_user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Author User Id"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "is_official": {
+            "type": "boolean",
+            "title": "Is Official"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
           "updated_at": {
             "anyOf": [
               {
@@ -8248,12 +10671,245 @@
         "type": "object",
         "required": [
           "id",
-          "name",
-          "address",
-          "city_id"
+          "review_id",
+          "author_user_id",
+          "body",
+          "is_official"
         ],
-        "title": "DealershipResponse",
-        "description": "Single dealership response model."
+        "title": "DealershipReviewCommentResponse",
+        "description": "Dealership review comment returned by the API."
+      },
+      "DealershipReviewCreateRequest": {
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rating"
+        ],
+        "title": "DealershipReviewCreateRequest",
+        "description": "Request body for creating a dealership review."
+      },
+      "DealershipReviewResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "dealership_id": {
+            "type": "integer",
+            "title": "Dealership Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "is_verified_customer": {
+            "type": "boolean",
+            "title": "Is Verified Customer",
+            "default": false
+          },
+          "rating": {
+            "type": "integer",
+            "title": "Rating"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "is_hidden": {
+            "type": "boolean",
+            "title": "Is Hidden",
+            "default": false
+          },
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/DealershipReviewCommentResponse"
+            },
+            "type": "array",
+            "title": "Comments",
+            "default": []
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "dealership_id",
+          "customer_id",
+          "rating"
+        ],
+        "title": "DealershipReviewResponse",
+        "description": "Dealership review returned by the API."
+      },
+      "DealershipReviewUpdateRequest": {
+        "properties": {
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Blank text clears the title"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment",
+            "description": "Blank text clears the comment"
+          }
+        },
+        "type": "object",
+        "title": "DealershipReviewUpdateRequest",
+        "description": "Request body for updating a dealership review."
+      },
+      "DealershipReviewVisibilityRequest": {
+        "properties": {
+          "is_hidden": {
+            "type": "boolean",
+            "title": "Is Hidden"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_hidden"
+        ],
+        "title": "DealershipReviewVisibilityRequest",
+        "description": "Request body for hiding or showing a dealership review."
+      },
+      "DealershipReviewsResponse": {
+        "properties": {
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/DealershipReviewResponse"
+            },
+            "type": "array",
+            "title": "Reviews"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DealershipRatingSummaryResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reviews",
+          "total",
+          "summary"
+        ],
+        "title": "DealershipReviewsResponse",
+        "description": "Page of dealership reviews with the rating summary."
       },
       "DealershipUpdateRequest": {
         "properties": {
@@ -8327,7 +10983,9 @@
           "latitude": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
               },
               {
                 "type": "string",
@@ -8342,7 +11000,9 @@
           "longitude": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
               },
               {
                 "type": "string",
@@ -8364,6 +11024,19 @@
               }
             ],
             "title": "Is Active"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Blank text clears the description"
           }
         },
         "type": "object",
@@ -8391,6 +11064,19 @@
         ],
         "title": "DealershipsResponse",
         "description": "Paginated dealerships response."
+      },
+      "DemoConfig": {
+        "properties": {
+          "show_login_hint": {
+            "type": "boolean",
+            "title": "Show Login Hint",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DemoConfig",
+        "description": "Demo-only UI options."
       },
       "DriveType": {
         "type": "string",
@@ -8443,7 +11129,44 @@
           "position",
           "hire_date"
         ],
-        "title": "EmployeeProfileCreate"
+        "title": "EmployeeProfileCreate",
+        "description": "Request body for creating an employee profile."
+      },
+      "EngineLookupResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "fuel_type": {
+            "type": "string",
+            "title": "Fuel Type"
+          },
+          "horsepower": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horsepower"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "fuel_type",
+          "horsepower"
+        ],
+        "title": "EngineLookupResponse",
+        "description": "Engine option for catalog filters and forms."
       },
       "FavoriteAddRequest": {
         "properties": {
@@ -8616,6 +11339,39 @@
         "title": "FeatureUpdateRequest",
         "description": "Request body for updating a feature."
       },
+      "FeaturesConfig": {
+        "properties": {
+          "test_drives": {
+            "type": "boolean",
+            "title": "Test Drives",
+            "default": true
+          },
+          "service_appointments": {
+            "type": "boolean",
+            "title": "Service Appointments",
+            "default": true
+          },
+          "custom_orders": {
+            "type": "boolean",
+            "title": "Custom Orders",
+            "default": true
+          },
+          "reviews": {
+            "type": "boolean",
+            "title": "Reviews",
+            "default": true
+          },
+          "favorites": {
+            "type": "boolean",
+            "title": "Favorites",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FeaturesConfig",
+        "description": "Feature switches of the deployment."
+      },
       "FeaturesResponse": {
         "properties": {
           "features": {
@@ -8633,6 +11389,17 @@
         "title": "FeaturesResponse",
         "description": "List of features response."
       },
+      "FuelType": {
+        "type": "string",
+        "enum": [
+          "gasoline",
+          "diesel",
+          "electric",
+          "hybrid",
+          "lpg"
+        ],
+        "title": "FuelType"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8645,6 +11412,276 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HomeConfig": {
+        "properties": {
+          "hero_kicker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hero Kicker"
+          },
+          "hero_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hero Title"
+          },
+          "hero_subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hero Subtitle"
+          },
+          "images": {
+            "$ref": "#/components/schemas/HomeImages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HomeConfig",
+        "description": "Home page texts and images."
+      },
+      "HomeImages": {
+        "properties": {
+          "hero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hero"
+          },
+          "promo": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Promo"
+          },
+          "tile_stock": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tile Stock"
+          },
+          "tile_test_drive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tile Test Drive"
+          },
+          "tile_dealers": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tile Dealers"
+          },
+          "service_maintenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Maintenance"
+          },
+          "service_booking": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Booking"
+          },
+          "service_parts": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Parts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "HomeImages",
+        "description": "Images of the home page."
+      },
+      "LocaleConfig": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "title": "Language",
+            "default": "ru"
+          },
+          "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$",
+            "title": "Locale",
+            "default": "ru-RU"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "BYN"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "default": "BY"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Europe/Minsk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LocaleConfig",
+        "description": "Language, locale, currency and timezone of the deployment."
+      },
+      "LookupsResponse": {
+        "properties": {
+          "body_types": {
+            "items": {
+              "$ref": "#/components/schemas/BodyTypeResponse"
+            },
+            "type": "array",
+            "title": "Body Types"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineLookupResponse"
+            },
+            "type": "array",
+            "title": "Engines"
+          },
+          "transmissions": {
+            "items": {
+              "$ref": "#/components/schemas/TransmissionLookupResponse"
+            },
+            "type": "array",
+            "title": "Transmissions"
+          },
+          "fuel_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fuel Types"
+          },
+          "transmission_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Transmission Types"
+          },
+          "drive_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Drive Types"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body_types",
+          "engines",
+          "transmissions",
+          "fuel_types",
+          "transmission_types",
+          "drive_types"
+        ],
+        "title": "LookupsResponse",
+        "description": "Catalog reference data; enum lists hold stable codes, labels are a UI concern."
       },
       "MediaType": {
         "type": "string",
@@ -8659,14 +11696,6 @@
           "body_type_id": {
             "type": "integer",
             "title": "Body Type Id"
-          },
-          "engine_id": {
-            "type": "integer",
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "type": "integer",
-            "title": "Transmission Id"
           },
           "name": {
             "type": "string",
@@ -8720,53 +11749,6 @@
               }
             ],
             "title": "Description"
-          },
-          "drive_type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DriveType"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "max_speed_kmh": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Speed Kmh"
-          },
-          "acceleration_0_100_sec": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Acceleration 0 100 Sec"
-          },
-          "fuel_tank_capacity_l": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fuel Tank Capacity L"
           },
           "number_of_seats": {
             "anyOf": [
@@ -8822,39 +11804,15 @@
               }
             ],
             "title": "Height Mm"
-          },
-          "curb_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Curb Weight Kg"
-          },
-          "gross_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gross Weight Kg"
           }
         },
         "type": "object",
         "required": [
           "body_type_id",
-          "engine_id",
-          "transmission_id",
           "name"
         ],
         "title": "ModelCreateRequest",
-        "description": "Request body for creating a model."
+        "description": "Request body for creating a model; engines and gearboxes belong to its trims."
       },
       "ModelMediaListResponse": {
         "properties": {
@@ -8994,14 +11952,6 @@
             "type": "integer",
             "title": "Body Type Id"
           },
-          "engine_id": {
-            "type": "integer",
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "type": "integer",
-            "title": "Transmission Id"
-          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -9054,50 +12004,6 @@
               }
             ],
             "title": "Description"
-          },
-          "drive_type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DriveType"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "max_speed_kmh": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Speed Kmh"
-          },
-          "acceleration_0_100_sec": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Acceleration 0 100 Sec"
-          },
-          "fuel_tank_capacity_l": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fuel Tank Capacity L"
           },
           "number_of_seats": {
             "anyOf": [
@@ -9154,28 +12060,6 @@
             ],
             "title": "Height Mm"
           },
-          "curb_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Curb Weight Kg"
-          },
-          "gross_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gross Weight Kg"
-          },
           "created_at": {
             "anyOf": [
               {
@@ -9199,14 +12083,43 @@
               }
             ],
             "title": "Updated At"
+          },
+          "images": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Images"
+          },
+          "vehicles_in_stock": {
+            "type": "integer",
+            "title": "Vehicles In Stock",
+            "default": 0
+          },
+          "min_price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Price"
           }
         },
         "type": "object",
         "required": [
           "id",
           "body_type_id",
-          "engine_id",
-          "transmission_id",
           "name"
         ],
         "title": "ModelResponse",
@@ -9219,7 +12132,8 @@
           "name",
           "production_year_start"
         ],
-        "title": "ModelSortField"
+        "title": "ModelSortField",
+        "description": "Fields the model list can be sorted by."
       },
       "ModelUpdateRequest": {
         "properties": {
@@ -9233,28 +12147,6 @@
               }
             ],
             "title": "Body Type Id"
-          },
-          "engine_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Engine Id"
-          },
-          "transmission_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Transmission Id"
           },
           "name": {
             "anyOf": [
@@ -9322,53 +12214,6 @@
             ],
             "title": "Description"
           },
-          "drive_type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DriveType"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "max_speed_kmh": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Speed Kmh"
-          },
-          "acceleration_0_100_sec": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Acceleration 0 100 Sec"
-          },
-          "fuel_tank_capacity_l": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fuel Tank Capacity L"
-          },
           "number_of_seats": {
             "anyOf": [
               {
@@ -9423,28 +12268,6 @@
               }
             ],
             "title": "Height Mm"
-          },
-          "curb_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Curb Weight Kg"
-          },
-          "gross_weight_kg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Gross Weight Kg"
           }
         },
         "type": "object",
@@ -9485,7 +12308,8 @@
         "required": [
           "data"
         ],
-        "title": "OperationResponse"
+        "title": "OperationResponse",
+        "description": "Generic single-record response of an operations endpoint."
       },
       "OperationsResponse": {
         "properties": {
@@ -9502,7 +12326,8 @@
         "required": [
           "items"
         ],
-        "title": "OperationsResponse"
+        "title": "OperationsResponse",
+        "description": "Generic list response of an operations endpoint."
       },
       "OrderCreateRequest": {
         "properties": {
@@ -9549,7 +12374,8 @@
           "asc",
           "desc"
         ],
-        "title": "OrderField"
+        "title": "OrderField",
+        "description": "Sort direction."
       },
       "OrderResponse": {
         "properties": {
@@ -9567,6 +12393,18 @@
             "type": "string",
             "format": "uuid",
             "title": "Vehicle Id"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
           },
           "dealership_id": {
             "type": "integer",
@@ -9624,7 +12462,8 @@
           "final_price",
           "status"
         ],
-        "title": "OrderSortField"
+        "title": "OrderSortField",
+        "description": "Fields the order list can be sorted by."
       },
       "OrderStatus": {
         "type": "string",
@@ -9652,43 +12491,11 @@
       },
       "OrderUpdateRequest": {
         "properties": {
-          "vehicle_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vehicle Id"
-          },
-          "dealership_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dealership Id"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OrderStatus"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "final_price": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "number",
+                "exclusiveMinimum": 0.0
               },
               {
                 "type": "string",
@@ -9703,7 +12510,7 @@
         },
         "type": "object",
         "title": "OrderUpdateRequest",
-        "description": "Request body for updating an order."
+        "description": "Request body for updating an order; the status has its own endpoint."
       },
       "OrdersResponse": {
         "properties": {
@@ -9739,7 +12546,8 @@
         "required": [
           "quantity"
         ],
-        "title": "PartReservation"
+        "title": "PartReservation",
+        "description": "Request body for reserving a spare part."
       },
       "PaymentCreate": {
         "properties": {
@@ -9797,7 +12605,8 @@
           "amount",
           "method"
         ],
-        "title": "PaymentCreate"
+        "title": "PaymentCreate",
+        "description": "Request body for recording an order payment."
       },
       "ReviewCreateRequest": {
         "properties": {
@@ -9986,6 +12795,71 @@
         "title": "ReviewsResponse",
         "description": "List of reviews response."
       },
+      "SeoConfig": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "og_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Og Image Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SeoConfig",
+        "description": "SEO metadata."
+      },
       "ServiceItemCreate": {
         "properties": {
           "service_id": {
@@ -10031,7 +12905,8 @@
           "description",
           "unit_price"
         ],
-        "title": "ServiceItemCreate"
+        "title": "ServiceItemCreate",
+        "description": "Request body for adding an item to a service order."
       },
       "ServiceOrderCreate": {
         "properties": {
@@ -10093,7 +12968,8 @@
           "dealership_id",
           "vehicle_id"
         ],
-        "title": "ServiceOrderCreate"
+        "title": "ServiceOrderCreate",
+        "description": "Request body for creating a service order."
       },
       "ServiceStatusUpdate": {
         "properties": {
@@ -10114,7 +12990,40 @@
         "required": [
           "status"
         ],
-        "title": "ServiceStatusUpdate"
+        "title": "ServiceStatusUpdate",
+        "description": "Request body for changing a service order status."
+      },
+      "SocialLink": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "website",
+              "instagram",
+              "facebook",
+              "telegram",
+              "vk",
+              "youtube",
+              "x",
+              "tiktok",
+              "whatsapp"
+            ],
+            "title": "Type"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://\\S+$",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "title": "SocialLink",
+        "description": "Link to a social network profile."
       },
       "TestDriveCreateRequest": {
         "properties": {
@@ -10175,6 +13084,18 @@
             "type": "string",
             "format": "uuid",
             "title": "Vehicle Id"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
           },
           "dealership_id": {
             "type": "integer",
@@ -10339,6 +13260,68 @@
         "title": "TestDrivesResponse",
         "description": "List of test drives response."
       },
+      "ThemeConfig": {
+        "properties": {
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Accent",
+            "default": "#dc2626"
+          },
+          "accent_strong": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Strong"
+          },
+          "accent_subtle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Subtle"
+          },
+          "primary": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Primary",
+            "default": "#1e293b"
+          },
+          "primary_hover": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Hover"
+          },
+          "focus": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Focus",
+            "default": "#2563eb"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ThemeConfig",
+        "description": "Brand colors; missing shades are derived from the base colors."
+      },
       "TokenResponse": {
         "properties": {
           "access_token": {
@@ -10361,6 +13344,404 @@
         ],
         "title": "TokenResponse",
         "description": "Token response model."
+      },
+      "TransmissionLookupResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "number_of_gears": {
+            "type": "integer",
+            "title": "Number Of Gears"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "number_of_gears"
+        ],
+        "title": "TransmissionLookupResponse",
+        "description": "Transmission option for catalog filters and forms."
+      },
+      "TransmissionType": {
+        "type": "string",
+        "enum": [
+          "automatic",
+          "manual",
+          "cvt",
+          "dct"
+        ],
+        "title": "TransmissionType"
+      },
+      "TrimCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "engine_id": {
+            "type": "integer",
+            "title": "Engine Id"
+          },
+          "transmission_id": {
+            "type": "integer",
+            "title": "Transmission Id"
+          },
+          "drive_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriveType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kmh"
+          },
+          "acceleration_0_100_sec": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,2}|(?=[\\d.]{1,4}0*$)\\d{0,2}\\.\\d{0,1}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration 0 100 Sec"
+          },
+          "fuel_tank_capacity_l": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Tank Capacity L"
+          },
+          "curb_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curb Weight Kg"
+          },
+          "gross_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "engine_id",
+          "transmission_id"
+        ],
+        "title": "TrimCreateRequest",
+        "description": "Request body for creating a trim of the model given in the path."
+      },
+      "TrimResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "model_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Model Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "engine_id": {
+            "type": "integer",
+            "title": "Engine Id"
+          },
+          "transmission_id": {
+            "type": "integer",
+            "title": "Transmission Id"
+          },
+          "drive_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriveType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kmh"
+          },
+          "acceleration_0_100_sec": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration 0 100 Sec"
+          },
+          "fuel_tank_capacity_l": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Tank Capacity L"
+          },
+          "curb_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curb Weight Kg"
+          },
+          "gross_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Weight Kg"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "model_id",
+          "name",
+          "engine_id",
+          "transmission_id"
+        ],
+        "title": "TrimResponse",
+        "description": "Single trim response model."
+      },
+      "TrimUpdateRequest": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "engine_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Id"
+          },
+          "transmission_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transmission Id"
+          },
+          "drive_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriveType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Speed Kmh"
+          },
+          "acceleration_0_100_sec": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,2}|(?=[\\d.]{1,4}0*$)\\d{0,2}\\.\\d{0,1}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceleration 0 100 Sec"
+          },
+          "fuel_tank_capacity_l": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Tank Capacity L"
+          },
+          "curb_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curb Weight Kg"
+          },
+          "gross_weight_kg": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Weight Kg"
+          }
+        },
+        "type": "object",
+        "title": "TrimUpdateRequest",
+        "description": "Request body for updating a trim."
+      },
+      "TrimsResponse": {
+        "properties": {
+          "trims": {
+            "items": {
+              "$ref": "#/components/schemas/TrimResponse"
+            },
+            "type": "array",
+            "title": "Trims"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trims"
+        ],
+        "title": "TrimsResponse",
+        "description": "Trims of a model."
       },
       "UserCreateRequest": {
         "properties": {
@@ -10481,7 +13862,8 @@
           "first_name",
           "second_name"
         ],
-        "title": "UserSortField"
+        "title": "UserSortField",
+        "description": "Fields the user list can be sorted by."
       },
       "UserUpdateRequest": {
         "properties": {
@@ -10603,10 +13985,10 @@
       },
       "VehicleCreateRequest": {
         "properties": {
-          "model_id": {
+          "trim_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Model Id"
+            "title": "Trim Id"
           },
           "dealership_id": {
             "type": "integer",
@@ -10648,15 +14030,14 @@
             "title": "Price",
             "default": "0.00"
           },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active",
-            "default": true
+          "status": {
+            "$ref": "#/components/schemas/VehicleStatus",
+            "default": "in_stock"
           }
         },
         "type": "object",
         "required": [
-          "model_id",
+          "trim_id",
           "dealership_id",
           "vin",
           "production_year",
@@ -10664,6 +14045,131 @@
         ],
         "title": "VehicleCreateRequest",
         "description": "Request body for creating a vehicle."
+      },
+      "VehicleMediaListResponse": {
+        "properties": {
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/VehicleMediaResponse"
+            },
+            "type": "array",
+            "title": "Media"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media"
+        ],
+        "title": "VehicleMediaListResponse",
+        "description": "List of vehicle media response."
+      },
+      "VehicleMediaResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vehicle Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "media_type": {
+            "$ref": "#/components/schemas/MediaType"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order",
+            "default": 0
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "url",
+          "media_type"
+        ],
+        "title": "VehicleMediaResponse",
+        "description": "Single vehicle media response model."
+      },
+      "VehicleMediaUpdateRequest": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          }
+        },
+        "type": "object",
+        "title": "VehicleMediaUpdateRequest",
+        "description": "Request body for updating vehicle media."
       },
       "VehicleResponse": {
         "properties": {
@@ -10676,6 +14182,11 @@
             "type": "string",
             "format": "uuid",
             "title": "Model Id"
+          },
+          "trim_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Trim Id"
           },
           "dealership_id": {
             "type": "integer",
@@ -10710,10 +14221,9 @@
             "title": "Price",
             "default": "0.00"
           },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active",
-            "default": true
+          "status": {
+            "$ref": "#/components/schemas/VehicleStatus",
+            "default": "in_stock"
           },
           "created_at": {
             "anyOf": [
@@ -10750,6 +14260,17 @@
             ],
             "title": "Model Name"
           },
+          "trim_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trim Name"
+          },
           "images": {
             "anyOf": [
               {
@@ -10763,12 +14284,27 @@
               }
             ],
             "title": "Images"
+          },
+          "model_images": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Images"
           }
         },
         "type": "object",
         "required": [
           "id",
           "model_id",
+          "trim_id",
           "dealership_id",
           "vin",
           "production_year",
@@ -10784,7 +14320,20 @@
           "price",
           "production_year"
         ],
-        "title": "VehicleSortField"
+        "title": "VehicleSortField",
+        "description": "Fields the vehicle list can be sorted by."
+      },
+      "VehicleStatus": {
+        "type": "string",
+        "enum": [
+          "in_stock",
+          "reserved",
+          "sold",
+          "service",
+          "unavailable"
+        ],
+        "title": "VehicleStatus",
+        "description": "Lifecycle status of a vehicle."
       },
       "VehicleStatusCreate": {
         "properties": {
@@ -10792,8 +14341,6 @@
             "type": "string",
             "enum": [
               "in_stock",
-              "reserved",
-              "sold",
               "service",
               "unavailable"
             ],
@@ -10816,11 +14363,12 @@
         "required": [
           "status"
         ],
-        "title": "VehicleStatusCreate"
+        "title": "VehicleStatusCreate",
+        "description": "Request body for recording a vehicle status change."
       },
       "VehicleUpdateRequest": {
         "properties": {
-          "model_id": {
+          "trim_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -10830,7 +14378,7 @@
                 "type": "null"
               }
             ],
-            "title": "Model Id"
+            "title": "Trim Id"
           },
           "dealership_id": {
             "anyOf": [
@@ -10902,16 +14450,15 @@
             ],
             "title": "Price"
           },
-          "is_active": {
+          "status": {
             "anyOf": [
               {
-                "type": "boolean"
+                "$ref": "#/components/schemas/VehicleStatus"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Is Active"
+            ]
           }
         },
         "type": "object",
@@ -10939,6 +14486,58 @@
         ],
         "title": "VehiclesResponse",
         "description": "Paginated vehicles response."
+      },
+      "WorkingHours": {
+        "properties": {
+          "days": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Days"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "ru",
+                    "en"
+                  ]
+                },
+                "type": "object"
+              }
+            ],
+            "title": "Hours"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "days",
+          "hours"
+        ],
+        "title": "WorkingHours",
+        "description": "Working hours line: days and hours."
       }
     },
     "securitySchemes": {
