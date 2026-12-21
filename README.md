@@ -1,33 +1,40 @@
-# Auto-Dealer-System-Backend
+# Auto Dealer System — Backend
 
-Project backend for an auto dealership system: user authentication, role-based access (customer/employee/admin), catalog management (cities/dealerships/models/vehicles), sales flows (orders and custom orders), customer activity (reviews, favorites, test drives), and an audit/logging subsystem.
+**A FastAPI backend for branded car dealerships.** Customers can find a vehicle in stock, book a test drive or place a custom order. Dealership staff can manage inventory, record payments and track service orders.
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](src/api/v1/router.py)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](db/migrations/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
+
+**[Run locally](#how-to-run) · [Deploy your brand](#deploying-under-your-own-brand) · [Explore the API](#api-overview) · [Frontend repository](https://github.com/fedorakooo/Auto-Dealer-System-Frontend)**
+
+## Toyota and Audi storefronts
+
+Both storefronts run the same application. Each deployment loads its own brand pack and imports its catalog into a separate database. Select a screenshot to see it at full size.
+
+| [Toyota](brands/toyota/) | [Audi](brands/audi/) |
+| :---: | :---: |
+| [![Toyota storefront home page](docs/screenshots/toyota-home.jpg)](docs/screenshots/toyota-home.jpg) | [![Audi storefront home page](docs/screenshots/audi-home.jpg)](docs/screenshots/audi-home.jpg) |
+| `BRAND=toyota` | `BRAND=audi` |
 
 ## Contents
 
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Architecture and repository structure](#architecture-and-repository-structure)
-- [Configuration](#configuration)
-- [How to run](#how-to-run)
-- [Database initialization](#database-initialization)
-- [Deploying under your own brand](#deploying-under-your-own-brand)
-- [API overview](#api-overview)
-- [Authentication and sessions](#authentication-and-sessions)
-- [Audit logging and reports (MongoDB)](#audit-logging-and-reports-mongodb)
-- [Known limitations / important notes](#known-limitations--important-notes)
-- [Troubleshooting](#troubleshooting)
+- **System** · [Features](#features) · [Tech stack](#tech-stack) · [Architecture](#architecture-and-repository-structure)
+- **Setup** · [Configuration](#configuration) · [How to run](#how-to-run) · [Database initialization](#database-initialization)
+- **Reference** · [Dealership pages](#dealership-pages) · [Brand packs](#brand-packs) · [API overview](#api-overview)
 
 ## Features
 
-- **Authentication**: signup, login, refresh, logout with JWT access/refresh tokens.
-- **RBAC (roles)**: `customer`, `employee`, `admin` restrictions at endpoint level and in service logic.
-- **Users and customers**: manage user accounts and customer profile records.
-- **Reference data**: cities and dealerships.
-- **Vehicle catalog**: models, features/options, and vehicles in stock.
-- **Transactions**: orders (stock vehicles) and custom orders (factory-style).
-- **Customer activity**: reviews, favorites, test drives.
-- **Audit logs and reports**: store mutating actions and errors in MongoDB, query and export reports.
-- **Caching / invalidation**: Redis cache + Redis Pub/Sub channel for cache invalidation on data changes.
+| Area | What the API supports |
+| --- | --- |
+| Identity | Sign up, log in, refresh JWTs and log out. Routes and services enforce customer, employee and admin permissions. |
+| Dealerships | Manage cities, branches, contact details, galleries and staff replies to reviews. |
+| Catalog | Browse models, trims, equipment and individual vehicles in stock. |
+| Customers | Manage accounts, customer profiles, addresses, favorites, reviews and test drives. |
+| Sales | Place stock or custom orders, track status changes and record payments. |
+| Service | Manage service orders, check parts inventory and reserve parts at a dealership. |
+| Operations | Query and export MongoDB audit reports on changes and errors. Redis Pub/Sub distributes cache invalidations. |
 
 ## Tech stack
 
@@ -42,28 +49,41 @@ Project backend for an auto dealership system: user authentication, role-based a
 
 ## Architecture and repository structure
 
-The backend follows a layered structure:
+The frontend requests public settings from `GET /api/v1/brand` on startup. The catalog importer writes models, trims and inventory to PostgreSQL before customers browse them.
 
-- **API layer** (`src/api/`)\n
-  - Versioned HTTP routes live in `src/api/v1/endpoints/`.\n
-  - Routing aggregation: `src/api/v1/router.py`.\n
-  - Security helpers: `src/api/security.py`.\n
-  - RBAC decorator: `src/api/rbac.py`.\n
-  - Dependencies (DI providers): `src/api/dependencies/`.\n
-  - Middleware: `src/api/middlewares/` (audit logging).\n
-  - Exception mapping: `src/api/exception_handlers.py`.\n
-- **Application layer** (`src/application/`)\n
-  - Services implement use cases (e.g. `src/application/services/auth_service.py`).\n
-  - DTOs and mappers translate between API models and domain entities.\n
-- **Domain layer** (`src/domain/`)\n
-  - Entities, value objects, and abstractions/interfaces.\n
-  - Domain exceptions (auth, tokens, business rules).\n
-- **Infrastructure layer** (`src/infrastructure/`)\n
-  - PostgreSQL connection/UoW/repositories.\n
-  - Redis client/repositories/healthcheck.\n
-  - MongoDB client + log repository.\n
-  - S3 client implementation.\n
-  - Startup helpers (e.g. employee seeding).\n
+```mermaid
+flowchart TD
+    UI[Storefront] -->|/api/v1| API[FastAPI]
+    Brand[brand.yaml and assets] --> API
+    API -->|Inventory and orders| DB[(PostgreSQL)]
+    API -->|Sessions and cache| Cache[(Redis)]
+    API -->|Audit logs| Logs[(MongoDB)]
+    API -->|Media| Media[S3 or MinIO]
+    Catalog[catalog.yaml] -->|db-seed| DB
+```
+
+### Source layout
+
+- **API layer** (`src/api/`)
+  - Versioned HTTP routes live in `src/api/v1/endpoints/`.
+  - Routing aggregation: `src/api/v1/router.py`.
+  - Security helpers: `src/api/security.py`.
+  - RBAC decorator: `src/api/rbac.py`.
+  - Dependencies (DI providers): `src/api/dependencies/`.
+  - Middleware: `src/api/middlewares/` (audit logging).
+  - Exception mapping: `src/api/exception_handlers.py`.
+- **Application layer** (`src/application/`)
+  - Services implement use cases (e.g. `src/application/services/auth_service.py`).
+  - DTOs and mappers translate between API models and domain entities.
+- **Domain layer** (`src/domain/`)
+  - Entities, value objects, and abstractions/interfaces.
+  - Domain exceptions (auth, tokens, business rules).
+- **Infrastructure layer** (`src/infrastructure/`)
+  - PostgreSQL connection/UoW/repositories.
+  - Redis client/repositories/healthcheck.
+  - MongoDB client + log repository.
+  - S3 client implementation.
+  - Startup helpers (e.g. employee seeding).
 
 ## Configuration
 
@@ -84,9 +104,9 @@ Create a `.env` file at the repository root (next to `docker-compose.yaml`) with
 #### Redis
 
 - `REDIS_USER`
-- `REDIS_PASSWORD` (Redis `requirepass`)\n
-- `REDIS_USER_PASSWORD` (ACL user password)\n
-- `REDIS_HOST` (typically `localhost`)\n
+- `REDIS_PASSWORD` (Redis `requirepass`)
+- `REDIS_USER_PASSWORD` (ACL user password)
+- `REDIS_HOST` (typically `localhost`)
 - `REDIS_PORT` (Docker compose maps to `6380` on host)
 
 #### MongoDB (audit logs)
@@ -135,26 +155,24 @@ When running via Docker Compose, some connection settings are overridden for con
 
 ### Option A: Run with Docker Compose (recommended)
 
-This brings up the backend and its dependencies (Postgres, Redis, MinIO, MongoDB). The compose file also contains a `frontend` service, but the backend can be used independently.
+Create `.env` from [`.env.example`](.env.example) and fill in the [required settings](#required-environment-variables), including the JWT keys.
 
-1) Create `.env` from `.env.example` and fill values.
-
-2) Pull MinIO images **before** running compose.\n
-`docker-compose.yaml` uses `pull_policy: never` for MinIO images, so you must have them locally:
+To run the API with PostgreSQL, Redis, MongoDB and MinIO, start the `app` service and its dependencies.
 
 ```bash
-docker pull minio/minio:latest
-docker pull minio/mc:latest
+docker compose up --build app
 ```
 
-3) Start services:
+For the full storefront, clone the [frontend](https://github.com/fedorakooo/Auto-Dealer-System-Frontend) next to this repository as `../Auto-Dealer-System-Frontend`. Start both services and [load the catalog](#database-initialization) for the same brand.
 
 ```bash
-docker compose up --build
+docker compose up --build -d
+docker compose --profile seed run --rm db-seed
 ```
 
-4) Backend is available at:
+Default local addresses
 
+- Storefront (full stack only) — `http://localhost:3000`
 - API base: `http://localhost:8000/api/v1`
 - OpenAPI docs: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
@@ -394,10 +412,12 @@ All API routes are under `/api/v1` (see `src/api/v1/router.py`).
 Primary routers:
 
 - `/auth` (signup/signin/refresh/logout)
-- `/health`
+- `/health`, `/brand`, `/lookups`
 - `/users`, `/customers`
 - `/cities`, `/dealerships` (+ `/dealerships/{id}/media`, `/dealerships/{id}/reviews`)
 - `/models`, `/features`, `/vehicles`
 - `/orders`, `/custom-orders`
 - `/reviews`, `/test-drives`, `/favorites`
+- `/orders/{order_id}/status-history`, `/orders/{order_id}/payments`
+- `/service/catalog`, `/service/orders`, `/parts`, `/dealerships/{dealership_id}/inventory`
 - `/logs` (audit logs + reports)
