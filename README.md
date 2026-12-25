@@ -51,16 +51,9 @@ Both storefronts run the same application. Each deployment loads its own brand p
 
 The frontend requests public settings from `GET /api/v1/brand` on startup. The catalog importer writes models, trims and inventory to PostgreSQL before customers browse them.
 
-```mermaid
-flowchart TD
-    UI[Storefront] -->|/api/v1| API[FastAPI]
-    Brand[brand.yaml and assets] --> API
-    API -->|Inventory and orders| DB[(PostgreSQL)]
-    API -->|Sessions and cache| Cache[(Redis)]
-    API -->|Audit logs| Logs[(MongoDB)]
-    API -->|Media| Media[S3 or MinIO]
-    Catalog[catalog.yaml] -->|db-seed| DB
-```
+[![System architecture: the storefront calls FastAPI, which uses PostgreSQL, Redis, MongoDB and S3; a brand pack configures the API and seeds the catalog](docs/diagrams/architecture.png)](docs/diagrams/architecture.png)
+
+Editable source: [architecture.excalidraw](docs/diagrams/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
 
 ### Source layout
 

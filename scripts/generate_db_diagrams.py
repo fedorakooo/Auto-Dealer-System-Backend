@@ -225,55 +225,6 @@ def physical_dot(tables: list[Table]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def logical_dot() -> str:
-    nodes = {
-        "user": ("Пользователь", "учётная запись и роль"),
-        "customer": ("Клиент", "профиль, адреса, избранное"),
-        "dealership": ("Дилерский центр", "персонал, склад, сервис"),
-        "model": ("Модель автомобиля", "двигатель, КПП, опции"),
-        "vehicle": ("Автомобиль", "VIN, цена, статус, медиа"),
-        "order": ("Заказ", "оплата и история статусов"),
-        "custom_order": ("Индивидуальный заказ", "конфигурация под клиента"),
-        "test_drive": ("Тест-драйв", "заявка и история статусов"),
-        "service_order": ("Сервисный заказ", "работы, запись, запчасти"),
-    }
-    edges = (
-        ("user", "customer", "1 : 0..1"),
-        ("customer", "order", "1 : N"),
-        ("customer", "custom_order", "1 : N"),
-        ("customer", "test_drive", "1 : N"),
-        ("customer", "service_order", "1 : N"),
-        ("dealership", "vehicle", "1 : N"),
-        ("dealership", "order", "1 : N"),
-        ("dealership", "service_order", "1 : N"),
-        ("model", "vehicle", "1 : N"),
-        ("model", "custom_order", "1 : N"),
-        ("vehicle", "order", "1 : 0..1"),
-        ("vehicle", "test_drive", "1 : N"),
-        ("vehicle", "service_order", "1 : N"),
-    )
-    lines = [
-        "digraph logical_model {",
-        '  graph [rankdir=LR, bgcolor="#f7f9fb", pad="0.35", nodesep="0.55", ranksep="0.9",',
-        '         splines=ortho, overlap=false, outputorder=edgesfirst, size="16.1,10.9!", ratio=compress];',
-        '  node [shape=plain, fontname="Arial"];',
-        '  edge [color="#7c8b99", penwidth=1.0, arrowsize=0.55, arrowhead=none,',
-        '        fontname="Arial", fontsize=9, fontcolor="#52606d"];',
-    ]
-    for node_id, (name, description) in nodes.items():
-        label = (
-            '<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">'
-            f'<TR><TD BGCOLOR="#3674a5"><FONT COLOR="white" POINT-SIZE="13"><B>{name}</B></FONT></TD></TR>'
-            f'<TR><TD BGCOLOR="white"><FONT COLOR="#52606d" POINT-SIZE="9">{description}</FONT></TD></TR>'
-            "</TABLE>"
-        )
-        lines.append(f'  "{node_id}" [label=<{label}>];')
-    for source, target, cardinality in edges:
-        lines.append(f'  "{source}" -> "{target}" [xlabel="{cardinality}"];')
-    lines.append("}")
-    return "\n".join(lines) + "\n"
-
-
 def accessible_svg(svg: str, slug: str, title: str, description: str) -> str:
     svg = re.sub(r"<\?xml.*?\?>\s*", "", svg, flags=re.DOTALL)
     svg = re.sub(r"<!DOCTYPE.*?>\s*", "", svg, flags=re.DOTALL)
@@ -382,14 +333,7 @@ def main() -> None:
         "Полная физическая схема PostgreSQL из 34 таблиц с колонками, типами, ключами и связями.",
         f"PostgreSQL · {len(tables)} таблицы · PK/FK/UQ/NN · формат A3 landscape",
     )
-    render(
-        "logical_er_diagram",
-        logical_dot(),
-        "Логическая модель автодилерской системы",
-        "Девять ключевых бизнес-сущностей и кардинальности основных отношений между ними.",
-        "Концептуальный уровень · 9 сущностей · основные кардинальности",
-    )
-    print(f"Generated physical and logical diagrams from {len(tables)} tables")
+    print(f"Generated the physical diagram from {len(tables)} tables")
 
 
 if __name__ == "__main__":
